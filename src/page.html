@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f8fc" />
+    <title>NetFold · 展开图自动折叠</title>
+    <!-- NETFOLD_CSS -->
+  </head>
+  <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+    >
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" />
+      </symbol>
+      <symbol id="i-samples" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.4" />
+        <rect x="14" y="3" width="7" height="7" rx="1.4" />
+        <rect x="3" y="14" width="7" height="7" rx="1.4" />
+        <rect x="14" y="14" width="7" height="7" rx="1.4" />
+      </symbol>
+      <symbol id="i-ids" viewBox="0 0 24 24">
+        <path d="M10 3 6 21M18 3l-4 18M4 8h17M3 16h17" />
+      </symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.2 9a2.85 2.85 0 1 1 4.56 2.5c-1.4.8-1.76 1.2-1.76 2.4M12 17v.1" />
+      </symbol>
+      <symbol id="i-photo" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="3" />
+        <circle cx="8.5" cy="9" r="1.4" />
+        <path d="m4 17 4-4 3 3 5-6 5 6" />
+      </symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.9 8M3 4v6h6" /></symbol>
+      <symbol id="i-full" viewBox="0 0 24 24">
+        <path
+          d="M9 3H4a1 1 0 0 0-1 1v5m12-6h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m6 0h5a1 1 0 0 0 1-1v-5"
+        />
+      </symbol>
+      <symbol id="i-shrink" viewBox="0 0 24 24">
+        <path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6" />
+      </symbol>
+      <symbol id="i-drag" viewBox="0 0 24 24">
+        <path
+          d="M7 14c-3-.7-5-2-5-3.4s2.3-3 5.5-3.6M17 7c3 .6 5 2 5 3.6 0 1.3-1.2 2.4-3.2 3.1M5 10l2.7-3.2L4 4.8"
+        />
+        <path
+          d="M10.5 21 6 16.6c-1.1-1.3.3-3 1.8-2.1l2.3 1.5V8.8a1.5 1.5 0 1 1 3 0V13l3.3.9c1.5.4 2.1 1.4 1.9 2.8l-.9 4.3"
+          stroke-width="1.6"
+        />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M5.5 4.5a1.7 1.7 0 0 1 2.6-1.4l12 7.5a1.7 1.7 0 0 1 0 2.8l-12 7.5a1.7 1.7 0 0 1-2.6-1.4Z"
+        />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <path d="M8 5v14M16 5v14" stroke-width="4.5" />
+      </symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24">
+        <path d="M5 5v14m14-1V6c0-.9-.8-1.2-1.5-.8l-9 6a1 1 0 0 0 0 1.6l9 6c.7.4 1.5.1 1.5-.8Z" />
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+    </svg>
+    <main>
+      <header>
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 44 44" aria-hidden="true">
+            <path fill="#426ef5" d="M22 1 42 12 22 23 2 12Z" />
+            <path fill="#87a9ff" d="M2 12 22 1 22 23Z" />
+            <path fill="#244dd0" d="M2 14.5 21 25v17L2 31Z" />
+            <path fill="#638cfb" d="M23 25 42 14.5V31L23 42Z" />
+            <path fill="#375fea" d="M23 25 42 31 23 42Z" />
+          </svg>
+          <div class="headline">
+            <h1>展开图自动折叠</h1>
+            <span class="subtitle">上传图片、拖放或按 Ctrl + V 粘贴，识别后自动播放</span>
+          </div>
+        </div>
+        <div class="actions">
+          <label class="question sample">
+            <svg class="ico"><use href="#i-samples" /></svg>
+            <span>示例</span>
+            <svg class="ico"><use href="#i-down" /></svg>
+            <select id="samples" aria-label="切换示例">
+              <option value="" disabled selected>选择示例</option>
+              <option value="frustum">四棱台 · 彩色数字</option>
+              <option value="cube">正方体 · 彩色数字</option>
+              <option value="box">长方体</option>
+              <option value="prism">三棱柱</option>
+              <option value="pyramid">四棱锥</option>
+              <option value="tetra">正四面体</option>
+              <option value="octa">正八面体</option>
+            </select>
+          </label>
+          <button class="question" id="showQuestion" aria-haspopup="dialog">
+            <svg class="ico"><use href="#i-photo" /></svg>
+            <span>
+              原图
+              <span class="optional">与校正</span>
+            </span>
+          </button>
+          <button class="question primary" id="upload">
+            <svg class="ico"><use href="#i-upload" /></svg>
+            <span>上传图片</span>
+          </button>
+          <input
+            id="file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/avif"
+            hidden
+          />
+        </div>
+      </header>
+      <div class="layout">
+        <section class="player" id="player" aria-label="三维折叠动画">
+          <div class="stage" id="stage">
+            <div class="mark" id="mark">沿虚线折叠</div>
+            <div class="commands">
+              <button
+                id="ids"
+                class="tool"
+                aria-pressed="false"
+                aria-label="显示面号"
+                title="显示或隐藏面号"
+              >
+                <svg class="ico"><use href="#i-ids" /></svg>
+                <span>面号</span>
+              </button>
+              <button id="reset" class="tool" title="恢复当前步骤的视角" aria-label="恢复视角">
+                <svg class="ico"><use href="#i-reset" /></svg>
+                <span>恢复视角</span>
+              </button>
+              <button id="full" class="tool" title="全屏" aria-label="全屏">
+                <svg class="ico"><use href="#i-full" /></svg>
+              </button>
+            </div>
+            <canvas id="scene" tabindex="0" role="img" aria-label="折叠演示"></canvas>
+            <div class="hint">
+              <svg class="ico"><use href="#i-drag" /></svg>
+              <span id="hint">拖动图形旋转视角</span>
+            </div>
+          </div>
+          <div class="control">
+            <button class="play" id="play" aria-label="播放折叠" title="播放或暂停（空格键）">
+              <svg class="ico"><use href="#i-play" /></svg>
+              <span id="playText">
+                播放
+                <span class="wide">折叠</span>
+              </span>
+            </button>
+            <button id="rewind" aria-label="回到展开图" title="回到展开图">
+              <svg class="ico"><use href="#i-prev" /></svg>
+            </button>
+            <div class="track">
+              <input
+                type="range"
+                min="0"
+                max="1000"
+                step="1"
+                value="0"
+                id="time"
+                aria-label="折叠进度"
+              />
+            </div>
+            <span id="value">0%</span>
+            <label class="speed">
+              <select id="speed" aria-label="播放速度" title="播放速度">
+                <option value=".5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select>
+              <svg class="ico"><use href="#i-down" /></svg>
+            </label>
+          </div>
+        </section>
+        <nav class="steps" aria-label="选择折叠步骤">
+          <button class="step" aria-current="step">
+            <canvas class="preview" aria-hidden="true"></canvas>
+            <span class="copy">
+              <span class="label">
+                <span class="num">01</span>
+                <span class="step-title"></span>
+              </span>
+              <span class="desc"></span>
+            </span>
+          </button>
+          <button class="step">
+            <canvas class="preview" aria-hidden="true"></canvas>
+            <span class="copy">
+              <span class="label">
+                <span class="num">02</span>
+                <span class="step-title"></span>
+              </span>
+              <span class="desc"></span>
+            </span>
+          </button>
+          <button class="step">
+            <canvas class="preview" aria-hidden="true"></canvas>
+            <span class="copy">
+              <span class="label">
+                <span class="num">03</span>
+                <span class="step-title"></span>
+              </span>
+              <span class="desc"></span>
+            </span>
+          </button>
+          <button class="step">
+            <canvas class="preview" aria-hidden="true"></canvas>
+            <span class="copy">
+              <span class="label">
+                <span class="num">04</span>
+                <span class="step-title"></span>
+              </span>
+              <span class="desc"></span>
+            </span>
+          </button>
+        </nav>
+        <p id="caption"></p>
+      </div>
+      <div
+        id="spoken"
+        aria-live="polite"
+        style="position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden"
+      ></div>
+
+      <div class="guide">
+        <span id="status" role="status" aria-live="polite"></span>
+        <button id="help" aria-haspopup="dialog">
+          <svg class="ico"><use href="#i-help" /></svg>
+          支持哪些展开图？
+        </button>
+      </div>
+      <dialog id="question" aria-labelledby="qtitle">
+        <div class="dialogHeader">
+          <h2 id="qtitle">原图与校正</h2>
+          <button id="close" aria-label="关闭" class="tool">
+            <svg class="ico"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <p class="advice">在图片上拖出矩形，框住一张完整展开图。尽量避开题干和选项。</p>
+        <div class="editorBox">
+          <canvas id="source" aria-label="原图和识别的面，可以拖动框选展开图"></canvas>
+        </div>
+        <div class="editRow">
+          <button class="minor" id="rotate">
+            <svg class="ico"><use href="#i-reset" /></svg>
+            左转 90°
+          </button>
+          <button class="minor" id="all">整图重识别</button>
+          <label>
+            <input type="checkbox" id="overlay" checked />
+            显示轮廓
+          </label>
+          <label>
+            <input type="checkbox" id="raw" />
+            原样贴图
+          </label>
+        </div>
+        <div class="readRow">
+          <select id="kind" aria-label="指定形状">
+            <option value="">自动识别</option>
+            <option value="cube">正方体</option>
+            <option value="box">长方体</option>
+            <option value="frustum">四棱台</option>
+            <option value="pyramid">四棱锥</option>
+            <option value="prism">三棱柱</option>
+            <option value="tetra">正四面体</option>
+            <option value="octa">正八面体</option>
+          </select>
+          <span id="result" role="status"></span>
+        </div>
+        <div id="variants" hidden>
+          <button class="minor" id="choose">用选框匹配布局</button>
+          <button class="minor" id="prevPlan" hidden>上一种</button>
+          <button class="minor" id="nextPlan" hidden>下一种</button>
+          <span id="which"></span>
+        </div>
+        <div class="actionsBottom">
+          <button class="question" id="cancel">取消</button>
+          <button class="question primary" id="apply">应用并折叠</button>
+        </div>
+      </dialog>
+      <dialog id="info" aria-labelledby="how">
+        <div class="dialogHeader">
+          <h2 id="how">识别范围</h2>
+          <button class="tool" id="closeInfo" aria-label="关闭">
+            <svg class="ico"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <p>白底、深色边线、折痕完整的图片更容易识别。图案按外表面处理，纸背保持空白。</p>
+        <div id="examples"></div>
+        <p>
+          正方体支持 11
+          种展开方式。长方体、四棱台、四棱锥和三棱柱适用于上图这类常见布局。几何尺寸按照片估计。
+        </p>
+        <p>
+          照片中有多道题时，点“原图与校正”框选目标。若轮廓不准，框紧外边缘后指定形状，再切换布局。复杂图案可以勾选“原样贴图”。
+        </p>
+        <p>只在本机浏览器内处理图片。网页演示折叠过程，选项需要自行对照。</p>
+      </dialog>
+      <div id="drop" hidden>
+        <div>
+          <svg class="ico"><use href="#i-upload" /></svg>
+          松开即可识别并折叠
+        </div>
+      </div>
+      <div id="toast" role="status" hidden></div>
+    </main>
+    <!-- NETFOLD_JS -->
+  </body>
+</html>

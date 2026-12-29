@@ -1,0 +1,17 @@
+{
+  "name": "netfold",
+  "version": "1.0.0",
+  "description": "Recognize geometric nets and fold their printed faces into interactive 3D models offline.",
+  "private": true,
+  "repository": "github:Robeiss/netfold",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node tests/geometry.cjs",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "playwright": "^1.56.1",
+    "sharp": "^0.34.5"
+  }
+}
